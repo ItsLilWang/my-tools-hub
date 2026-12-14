@@ -4,6 +4,17 @@ my-tools-hub/
 │   │   └── neumorphism.css
 │   └── img/
 │       └── favicon.png
+├── extensions/
+│   └── github-watch/
+│       ├── icons/
+│       ├── vendor/fontawesome/
+│       ├── api.js
+│       ├── background.js
+│       ├── manifest.json
+│       ├── popup.css
+│       ├── popup.html
+│       ├── popup.js
+│       └── README.md
 ├── template/
 │   └── index-template.html
 ├── tools/

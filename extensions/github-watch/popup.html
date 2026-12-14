@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>GitHub Watch</title>
+    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <!-- Header: tên repo + nút refresh + settings -->
+    <header class="top">
+      <div class="repo">
+        <i class="fa-brands fa-github"></i>
+        <div>
+          <div class="repo-name" id="repoName">oneflow</div>
+          <div class="updated" id="updated">—</div>
+        </div>
+      </div>
+      <div class="top-btns">
+        <button class="icon-btn" id="btnRefresh" title="Refresh"><i class="fa-solid fa-rotate"></i></button>
+        <button class="icon-btn" id="btnSettings" title="Settings"><i class="fa-solid fa-gear"></i></button>
+      </div>
+    </header>
+
+    <!-- 3 tab -->
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="prs"><i class="fa-solid fa-code-pull-request"></i> PRs <span class="count" id="cPrs"></span></button>
+      <button class="tab" data-tab="actions"><i class="fa-solid fa-play"></i> Actions <span class="count" id="cActions"></span></button>
+      <button class="tab" data-tab="billing"><i class="fa-solid fa-wallet"></i> Billing <span class="count" id="cBilling"></span></button>
+    </nav>
+
+    <main id="view"></main>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

@@ -103,6 +103,18 @@ Collect episode ideas from memes and funny posts.
 
 _(More tools coming soon...)_
 
+## 🧩 Chrome Extensions
+
+### [GitHub Watch](./extensions/github-watch/)
+
+One-click popup for the `TT-Imex/oneflow` repo.
+
+- Open PRs with per-workflow test status and a Merge button (with confirmation).
+- Running Actions with current job/step, elapsed time and progress bar, plus recent runs.
+- Org billing for the month, split by product, with month navigation.
+- Icon badge shows running runs (yellow) or a failed last run (red).
+- Install: `chrome://extensions` → Developer mode → Load unpacked → `extensions/github-watch`. Setup in its [README](./extensions/github-watch/README.md).
+
 ## 🎨 UI/UX DNA: Dark Neumorphism
 
 This hub uses a shared design language across all tools:
