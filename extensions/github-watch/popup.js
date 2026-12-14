@@ -59,9 +59,9 @@ const ICON = {
 function runState(r) {
   if (r.status === "queued" || r.status === "waiting" || r.status === "pending" || r.status === "requested") return "queued";
   if (r.status === "in_progress") return "running";
-  if (["success", "neutral"].includes(r.conclusion)) return "pass";
+  if (r.conclusion === "success") return "pass"; // chỉ success mới xanh
   if (["failure", "timed_out", "startup_failure"].includes(r.conclusion)) return "fail";
-  if (r.conclusion === "skipped") return "skipped";
+  if (r.conclusion === "skipped" || r.conclusion === "neutral") return "skipped";
   if (r.conclusion === "action_required") return "action";
   return "cancelled";
 }
@@ -133,11 +133,12 @@ function renderCounts() {
 
 function checksLabel(c) {
   if (c.state === "none") return "no checks";
-  if (c.state === "running") return `running · ${c.passed}/${c.total}`;
+  const sk = c.skipped ? ` · ${c.skipped} skipped` : "";
+  if (c.state === "running") return `running · ${c.passed}/${c.total} passed`;
   if (c.state === "pass") return `${c.total}/${c.total} passed`;
   const failed = c.runs.filter((r) => runState(r) === "fail").length;
-  if (c.state === "fail") return `${failed} failed · ${c.passed}/${c.total}`;
-  return `${c.passed}/${c.total} passed`;
+  if (c.state === "fail") return `${failed} failed · ${c.passed}/${c.total} passed`;
+  return `${c.passed}/${c.total} passed${sk}`;
 }
 
 // ---------- Khu vực nút Merge ----------
@@ -253,7 +254,7 @@ function viewActions() {
 }
 
 const PRODUCT = { actions: "Actions", copilot: "Copilot", packages: "Packages", git_lfs: "Git LFS", codespaces: "Codespaces", shared_storage: "Storage" };
-const UNIT = { minutes: "min", Minutes: "min", GigabyteHours: "GB-hr", gigabytehours: "GB-hr", UserMonths: "user-mo", Requests: "req" };
+const UNIT = { "gigabyte-hours": "GB-hr", minutes: "min", Minutes: "min", GigabyteHours: "GB-hr", gigabytehours: "GB-hr", UserMonths: "user-mo", Requests: "req" };
 const pretty = (t) => String(t || "").replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
 function viewBilling() {

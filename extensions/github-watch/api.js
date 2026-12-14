@@ -77,23 +77,34 @@ export async function fetchRuns(s, { withJobs = true } = {}) {
 }
 
 // ---------- PRs + trạng thái test ----------
-// Gom các workflow run của 1 commit thành 1 trạng thái: running / fail / cancelled / pass / none
-function summarize(runs) {
-  const latest = new Map(); // mỗi workflow chỉ lấy run mới nhất
-  for (const r of runs) if (!latest.has(r.name)) latest.set(r.name, r);
-  const list = [...latest.values()];
-  const passed = list.filter((r) => ["success", "skipped", "neutral"].includes(r.conclusion)).length;
+// Gom các workflow run của ĐÚNG commit head của PR thành 1 trạng thái.
+// Bẫy CI 14/12: lúc PR còn draft, workflow chạy ra "skipped" mang trùng tên check
+// → skipped KHÔNG được tính là xanh, chỉ conclusion === "success" mới tính là pass.
+export function summarize(runs, sha) {
+  const mine = runs.filter((r) => r.sha === sha); // chặn chắc theo head_sha
+  // Mỗi workflow: ưu tiên run mới nhất KHÔNG skipped; chỉ toàn skipped thì mới lấy skipped
+  const pick = new Map();
+  for (const r of mine) { // runs đã xếp mới → cũ
+    const cur = pick.get(r.name);
+    if (!cur) pick.set(r.name, r);
+    else if (cur.conclusion === "skipped" && r.conclusion !== "skipped") pick.set(r.name, r);
+  }
+  const list = [...pick.values()];
+  const passed = list.filter((r) => r.conclusion === "success").length;
+  const skipped = list.filter((r) => r.status === "completed" && r.conclusion === "skipped").length;
   let state = "none";
   if (list.length) {
     if (list.some((r) => ACTIVE.includes(r.status))) state = "running";
     else if (list.some((r) => BAD.includes(r.conclusion))) state = "fail";
     else if (list.some((r) => r.conclusion === "cancelled")) state = "cancelled";
     else if (list.some((r) => r.conclusion === "action_required")) state = "action";
-    else state = "pass";
+    else if (passed === list.length) state = "pass";   // xanh chỉ khi TẤT CẢ đều success
+    else state = "skipped";                             // còn skipped/neutral → xám, không xanh
   }
   return {
     state,
     passed,
+    skipped,
     total: list.length,
     runs: list.map((r) => ({ name: r.name, status: r.status, conclusion: r.conclusion, url: r.url })),
   };
@@ -117,13 +128,13 @@ export async function fetchPRs(s, runs) {
     pulls.map(async (p) => {
       const sha = p.head.sha;
       const mergeState = await fetchMergeState(s, p.number);
-      let mine = runs.filter((r) => r.sha === sha);
-      if (!mine.length) {
-        // commit này không nằm trong 50 run gần nhất → hỏi riêng
-        try {
-          const d = await gh(`/repos/${s.owner}/${s.repo}/actions/runs?head_sha=${sha}&per_page=20`, s.token);
-          mine = (d.workflow_runs || []).map(slimRun);
-        } catch { mine = []; }
+      // Luôn hỏi GitHub theo head_sha của PR, không dựa vào list 50 run chung (có thể thiếu run cũ)
+      let mine;
+      try {
+        const d = await gh(`/repos/${s.owner}/${s.repo}/actions/runs?head_sha=${sha}&per_page=50`, s.token);
+        mine = (d.workflow_runs || []).map(slimRun);
+      } catch {
+        mine = runs.filter((r) => r.sha === sha); // lỗi mạng thì dùng tạm list chung
       }
       return {
         number: p.number,
@@ -136,7 +147,7 @@ export async function fetchPRs(s, runs) {
         updated: p.updated_at,
         sha,
         mergeState,
-        checks: summarize(mine),
+        checks: summarize(mine, sha),
       };
     })
   );
