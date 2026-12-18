@@ -286,7 +286,7 @@ function viewBilling() {
       </div>`;
     }
   }
-  h += `<a class="foot-link" data-url="https://github.com/organizations/${esc(S.org)}/settings/billing">Mở trang Billing <i class="fa-solid fa-arrow-up-right-from-square"></i></a>`;
+  h += `<a class="foot-link" data-url="https://github.com/enterprises/tt-imex/billing">Mở trang Billing <i class="fa-solid fa-arrow-up-right-from-square"></i></a>`;
   return h;
 }
 
